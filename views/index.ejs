@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ADX Indicator Calculator</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>ADX Indicator Calculator</h1>
+        <p class="subtitle">
+          Upload your OHLC data to compute the Average Directional Index
+        </p>
+      </header>
+
+      <main>
+        <div class="upload-card">
+          <form
+            action="/upload"
+            method="POST"
+            enctype="multipart/form-data"
+            id="uploadForm"
+          >
+            <div class="upload-area" id="dropZone">
+              <svg
+                width="48"
+                height="48"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <p>Drag & drop your CSV file here</p>
+              <span class="or-text">or</span>
+              <label for="csvfile" class="browse-btn">Browse Files</label>
+              <input
+                type="file"
+                name="csvfile"
+                id="csvfile"
+                accept=".csv"
+                required
+                hidden
+              />
+              <p class="file-name" id="fileName"></p>
+            </div>
+
+            <div class="info-box">
+              <h3>Expected CSV Format</h3>
+              <code>DateTime, Open, High, Low, Close</code>
+              <p>
+                The file should contain 10-minute interval OHLC candle data.
+              </p>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn" disabled>
+              Calculate ADX
+            </button>
+          </form>
+        </div>
+      </main>
+
+      <footer>
+        <p>ADX Indicator &mdash; Technical Analysis Tool</p>
+      </footer>
+    </div>
+
+    <script>
+      const dropZone = document.getElementById("dropZone");
+      const fileInput = document.getElementById("csvfile");
+      const fileName = document.getElementById("fileName");
+      const submitBtn = document.getElementById("submitBtn");
+
+      // file input change
+      fileInput.addEventListener("change", function () {
+        if (this.files.length > 0) {
+          fileName.textContent = this.files[0].name;
+          submitBtn.disabled = false;
+          dropZone.classList.add("has-file");
+        }
+      });
+
+      // drag and drop
+      dropZone.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        this.classList.add("drag-over");
+      });
+
+      dropZone.addEventListener("dragleave", function () {
+        this.classList.remove("drag-over");
+      });
+
+      dropZone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        this.classList.remove("drag-over");
+        if (e.dataTransfer.files.length > 0) {
+          fileInput.files = e.dataTransfer.files;
+          fileName.textContent = e.dataTransfer.files[0].name;
+          submitBtn.disabled = false;
+          dropZone.classList.add("has-file");
+        }
+      });
+
+      // loading state on submit
+      document
+        .getElementById("uploadForm")
+        .addEventListener("submit", function () {
+          submitBtn.textContent = "Processing...";
+          submitBtn.disabled = true;
+        });
+    </script>
+  </body>
+</html>
