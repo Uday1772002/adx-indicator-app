@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ADX Results</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>ADX Analysis Results</h1>
+        <p class="subtitle">Average Directional Index with +DI and -DI</p>
+      </header>
+
+      <main>
+        <div class="chart-card">
+          <canvas id="adxChart"></canvas>
+        </div>
+
+        <div class="actions">
+          <a href="/download" class="submit-btn download-btn"
+            >Download Output CSV</a
+          >
+          <a href="/" class="submit-btn secondary-btn">Upload Another File</a>
+        </div>
+
+        <div class="legend-info">
+          <div class="legend-item">
+            <span class="dot" style="background: #2563eb"></span>
+            <span>ADX — Trend Strength (higher = stronger trend)</span>
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background: #16a34a"></span>
+            <span>+DI — Bullish Directional Indicator</span>
+          </div>
+          <div class="legend-item">
+            <span class="dot" style="background: #dc2626"></span>
+            <span>-DI — Bearish Directional Indicator</span>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <p>ADX Indicator &mdash; Technical Analysis Tool</p>
+      </footer>
+    </div>
+
+    <script>
+      const data = <%- chartData %>;
+
+      // thin out labels for readability — show every Nth label
+      const totalPoints = data.labels.length;
+      const step = Math.max(1, Math.floor(totalPoints / 30));
+
+      const displayLabels = data.labels.map((label, i) => {
+          if (i % step === 0) {
+              // shorten the datetime for display
+              return label.substring(5, 16);
+          }
+          return '';
+      });
+
+      const ctx = document.getElementById('adxChart').getContext('2d');
+      new Chart(ctx, {
+          type: 'line',
+          data: {
+              labels: displayLabels,
+              datasets: [
+                  {
+                      label: 'ADX',
+                      data: data.adx,
+                      borderColor: '#2563eb',
+                      backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                      borderWidth: 2,
+                      pointRadius: 0,
+                      tension: 0.3,
+                      spanGaps: true
+                  },
+                  {
+                      label: '+DI',
+                      data: data.plusDI,
+                      borderColor: '#16a34a',
+                      backgroundColor: 'rgba(22, 163, 74, 0.05)',
+                      borderWidth: 1.5,
+                      pointRadius: 0,
+                      tension: 0.3
+                  },
+                  {
+                      label: '-DI',
+                      data: data.minusDI,
+                      borderColor: '#dc2626',
+                      backgroundColor: 'rgba(220, 38, 38, 0.05)',
+                      borderWidth: 1.5,
+                      pointRadius: 0,
+                      tension: 0.3
+                  }
+              ]
+          },
+          options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: {
+                  mode: 'index',
+                  intersect: false
+              },
+              plugins: {
+                  legend: {
+                      position: 'top',
+                      labels: {
+                          usePointStyle: true,
+                          padding: 20,
+                          font: { size: 13 }
+                      }
+                  },
+                  tooltip: {
+                      backgroundColor: 'rgba(0,0,0,0.8)',
+                      titleFont: { size: 12 },
+                      bodyFont: { size: 12 },
+                      padding: 10,
+                      callbacks: {
+                          title: function(items) {
+                              const idx = items[0].dataIndex;
+                              return data.labels[idx];
+                          }
+                      }
+                  }
+              },
+              scales: {
+                  x: {
+                      ticks: {
+                          maxRotation: 45,
+                          font: { size: 10 }
+                      },
+                      grid: { display: false }
+                  },
+                  y: {
+                      title: {
+                          display: true,
+                          text: 'Value',
+                          font: { size: 13 }
+                      },
+                      grid: {
+                          color: 'rgba(0,0,0,0.06)'
+                      }
+                  }
+              }
+          }
+      });
+    </script>
+  </body>
+</html>
